@@ -12,7 +12,7 @@ describe('MCP registry', () => {
       'github', 'supabase', 'postgres', 'playwright', 'figma', 'sentry', 'linear', 'slack',
       'sequential-thinking', 'brave-search', 'fetch', 'higgsfield', 'tavily', 'canva',
       'gmail', 'google-drive', 'google-calendar', 'google-docs', 'google-sheets',
-      'hotmail', 'outlook-work', 'notion', 'atlassian', 'browserbase',
+      'hotmail', 'outlook-work', 'notion', 'atlassian', 'browserbase', 'floo',
     ]) {
       expect(ids).toContain(id);
     }
@@ -92,6 +92,37 @@ describe('MCP registry', () => {
     expect(cloudBrowserAsk('mcp:playwright:navigate')).toBeNull();
     expect(classifyAsk(start!).kind).toBe('spend');
     expect(classifyAsk(act!).kind).toBe('spend');
+  });
+
+  it('Floo speaks streamable HTTP and the key stays out of the header line', () => {
+    const spec = findMcpSpec('floo')!;
+    expect(spec.transport).toBe('remote');
+    expect(spec.streamable).toBe(true);
+    expect(spec.url).toBe('https://api.getfloo.com/mcp');
+    expect(spec.auth).toBe('token');
+    expect(spec.destructive).toBe(true);
+    expect(spec.command).toBeUndefined();
+    expect((spec.args ?? []).join(' ')).not.toContain('mcp-remote');
+    expect(spec.credentials.map(c => c.envVar)).toEqual(['FLOO_KEY']);
+    expect(spec.docs).toBe('https://getfloo.com/docs/guides/mcp');
+
+    const entry = buildServerEntry(spec, {
+      secrets: { FLOO_KEY: 'floo_secret_value' },
+      inlineToken: true,
+    });
+    expect(entry.streamable).toBe(true);
+    expect(entry.headers?.Authorization).toBe('Bearer ${FLOO_KEY}');
+    expect(JSON.stringify(entry.headers)).not.toContain('floo_secret_value');
+    expect(entry.env?.FLOO_KEY).toBe('floo_secret_value');
+
+    const spawned = expandEnvRefs({
+      url: entry.url,
+      headers: entry.headers,
+      env: entry.env,
+      streamable: true,
+    }, 'floo');
+    expect(spawned.headers?.Authorization).toBe('Bearer floo_secret_value');
+    expect(spawned.url).toBe('https://api.getfloo.com/mcp');
   });
 
   it('Gmail uses Google\'s official URL and never puts the client secret on argv', () => {
