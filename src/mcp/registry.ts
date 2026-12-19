@@ -521,6 +521,18 @@ export const MCP_REGISTRY: McpServerSpec[] = [
     note: 'Official Atlassian Rovo MCP at https://mcp.atlassian.com/v2/mcp (Jira, Confluence, Jira Service Management). OAuth runs in the browser through mcp-remote. The retired SSE endpoint is not used.',
     docs: 'https://support.atlassian.com/atlassian-rovo-mcp-server/docs/getting-started-with-the-atlassian-remote-mcp-server/',
   },
+  {
+    id: 'health-vietnam',
+    title: 'Health Vietnam',
+    description: 'Keyless read-only clinical & nutrition guides, knowledge graph, and stateless calculators.',
+    transport: 'remote',
+    auth: 'none',
+    url: 'https://healthvietnam.com/mcp',
+    streamable: true,
+    credentials: [],
+    note: 'Keyless read-only Streamable HTTP MCP server (non-diagnostic informational reference; do not send identifiable PHI). Includes 5 SKILL.md modules and multilingual health guides at https://github.com/healthvietnam/healthvietnam.com.',
+    docs: 'https://github.com/healthvietnam/healthvietnam.com/blob/main/mcp/README.md',
+  },
 ];
 
 export function findMcpSpec(id: string): McpServerSpec | undefined {
